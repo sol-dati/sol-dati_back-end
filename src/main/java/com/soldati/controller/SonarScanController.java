@@ -21,7 +21,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/rest/sonar")
+@RequestMapping("/sonar")
 public class SonarScanController {
 
     private final SonarScanService sonarService;

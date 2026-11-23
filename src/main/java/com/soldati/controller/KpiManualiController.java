@@ -18,7 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/rest/kpi-manuali")
+@RequestMapping("/kpi-manuali")
 public class KpiManualiController {
 
     private final KpiManualiService kpiManualiService;

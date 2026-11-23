@@ -1,0 +1,47 @@
+services:
+
+  sol-dati-backend:
+    image: ${BACKEND_IMAGE}
+    env_file: sol-dati.env
+    environment:
+      SONAR_HOST_URL: http://sonarqube:9000
+    ports:
+      - "9090:9090"
+    volumes:
+      - maven-repo:/home/app/.m2
+    depends_on:
+      - sonarqube
+    restart: unless-stopped
+
+  sonarqube:
+    image: ${SONARQUBE_IMAGE:-sonarqube:community}
+    environment:
+      SONAR_JDBC_URL: jdbc:postgresql://sonarqube-db:5432/sonar
+      SONAR_JDBC_USERNAME: sonar
+      SONAR_JDBC_PASSWORD: ${SONAR_DB_PASSWORD}
+    ports:
+      - "9000:9000"
+    volumes:
+      - sonarqube-data:/opt/sonarqube/data
+      - sonarqube-extensions:/opt/sonarqube/extensions
+      - sonarqube-logs:/opt/sonarqube/logs
+    depends_on:
+      - sonarqube-db
+    restart: unless-stopped
+
+  sonarqube-db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: sonar
+      POSTGRES_USER: sonar
+      POSTGRES_PASSWORD: ${SONAR_DB_PASSWORD}
+    volumes:
+      - sonarqube-db:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  maven-repo:
+  sonarqube-data:
+  sonarqube-extensions:
+  sonarqube-logs:
+  sonarqube-db:

@@ -15,7 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/rest/dashboard")
+@RequestMapping("/dashboard")
 public class DashboardController {
 
     private final DashboardService dashboardService;

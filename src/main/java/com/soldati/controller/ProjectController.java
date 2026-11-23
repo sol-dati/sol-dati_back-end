@@ -16,7 +16,7 @@ import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/rest/project")
+@RequestMapping("/project")
 public class ProjectController {
 
     private final ProjectService projectS;

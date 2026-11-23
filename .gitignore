@@ -21,3 +21,5 @@ drop.sql
 # strumenti locali
 sonar-scanner*/
 *.zip
+
+sol-dati.env

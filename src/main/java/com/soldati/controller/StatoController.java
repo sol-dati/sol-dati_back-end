@@ -12,7 +12,7 @@ import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/rest/stato")
+@RequestMapping("/stato")
 public class StatoController {
 
     private final StatoService statoS;
