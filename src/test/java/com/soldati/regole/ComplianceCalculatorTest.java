@@ -1,6 +1,6 @@
 package com.soldati.regole;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -13,7 +13,6 @@ import org.junit.jupiter.params.provider.CsvSource;
 import com.soldati.dto.output.KpiConfigDTO;
 import com.soldati.enums.EsitoSoglia;
 import com.soldati.enums.Inserimento;
-import com.soldati.models.IsoCode;
 import com.soldati.models.SonarFact;
 
 class ComplianceCalculatorTest {
@@ -48,7 +47,7 @@ class ComplianceCalculatorTest {
 	private static SonarFact riga(String chiave, boolean calc, EsitoSoglia esito) {
 	    SonarFact f = new SonarFact();
 	    
-	    f.setFkKpiCompliance(chiave);
+	    f.setFkKpi(chiave);
 	    f.setCalcCompliance(calc ? 1 : 0);
 	    f.setFkSoglia(esito.getIdSoglia());
 	    return f;
@@ -198,20 +197,5 @@ class ComplianceCalculatorTest {
 				.build();
 		
 		assertThat(ComplianceCalculator.tipoInserimento(compliance)).isEqualTo(Inserimento.MANUALE);
-	}
-	
-	@Test
-	void codiceIsoPreferisceIlCatalogoCompliance() {
-	    KpiConfigDTO compliance = KpiConfigDTO.builder().isoCode("M").build();
-	    KpiConfigDTO others = KpiConfigDTO.builder().isoCode("S").build();
-
-	    assertThat(ComplianceCalculator.codiceIso(compliance, others)).isEqualTo("M");
-	}
-
-	@Test
-	void codiceIsoSenzaComplianceUsaOthers() {
-	    KpiConfigDTO others = KpiConfigDTO.builder().isoCode("S").build();
-
-	    assertThat(ComplianceCalculator.codiceIso(null, others)).isEqualTo("S");
 	}
 }

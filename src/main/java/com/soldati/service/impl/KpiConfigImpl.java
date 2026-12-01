@@ -1,6 +1,7 @@
 package com.soldati.service.impl;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.stereotype.Service;
@@ -8,10 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.soldati.dto.output.KpiConfigDTO;
 import com.soldati.mapper.KpiConfigMapper;
-import com.soldati.models.KpiCompliance;
-import com.soldati.models.KpiOthers;
-import com.soldati.repository.KpiComplianceRepo;
-import com.soldati.repository.KpiOthersRepo;
+import com.soldati.models.Kpi;
+import com.soldati.repository.KpiRepo;
 import com.soldati.service.interfaces.KpiConfigService;
 
 import lombok.RequiredArgsConstructor;
@@ -20,34 +19,25 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class KpiConfigImpl implements KpiConfigService {
 
-    private final KpiComplianceRepo kpiComplianceRepo;
-
-    private final KpiOthersRepo kpiOthersRepo;
+    private final KpiRepo kpiRepo;
 
     @Override
     @Transactional(readOnly = true)
-    public Map<String, KpiConfigDTO> leggiKpiCompliance() {
-
-        Map<String, KpiConfigDTO> mappa = new LinkedHashMap<>();
-
-        for (KpiCompliance k : kpiComplianceRepo.findAll()) {
-            if (KpiConfigMapper.chiaveValida(k.getKeyKpi())) {
-                KpiConfigDTO dto = KpiConfigMapper.buildKpiCompliance(k);
-                mappa.put(dto.getChiave(), dto);
-            }
-        }
-        return mappa;
+    public Map<String, KpiConfigDTO> leggiCatalogo() {
+        return perChiave(kpiRepo.findAll());
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Map<String, KpiConfigDTO> leggiKpiOthers() {
+    public Map<String, KpiConfigDTO> leggiPianoQualita() {
+        return perChiave(kpiRepo.findByPianoQualitaTrue());
+    }
 
+    private Map<String, KpiConfigDTO> perChiave(List<Kpi> kpi) {
         Map<String, KpiConfigDTO> mappa = new LinkedHashMap<>();
-
-        for (KpiOthers k : kpiOthersRepo.findAll()) {
+        for (Kpi k : kpi) {
             if (KpiConfigMapper.chiaveValida(k.getKeyKpi())) {
-                KpiConfigDTO dto = KpiConfigMapper.buildKpiOthers(k);
+                KpiConfigDTO dto = KpiConfigMapper.buildKpiConfigDTO(k);
                 mappa.put(dto.getChiave(), dto);
             }
         }

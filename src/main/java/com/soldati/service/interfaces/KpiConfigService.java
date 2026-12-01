@@ -6,7 +6,9 @@ import com.soldati.dto.output.KpiConfigDTO;
 
 public interface KpiConfigService {
 
-    Map<String, KpiConfigDTO> leggiKpiCompliance();
+    // tutto il catalogo, per chiave
+    Map<String, KpiConfigDTO> leggiCatalogo();
 
-    Map<String, KpiConfigDTO> leggiKpiOthers();
+    // solo i KPI del piano qualità, per chiave
+    Map<String, KpiConfigDTO> leggiPianoQualita();
 }

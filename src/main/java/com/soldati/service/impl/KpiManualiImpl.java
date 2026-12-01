@@ -110,7 +110,7 @@ public class KpiManualiImpl implements KpiManualiService {
     
     private Map<String, KpiConfigDTO> catalogoManuali() {
         Map<String, KpiConfigDTO> manuali = new LinkedHashMap<>();
-        kpiConfigService.leggiKpiCompliance().forEach((chiave, kpi) -> {
+        kpiConfigService.leggiPianoQualita().forEach((chiave, kpi) -> {
             if (KpiManualiMapper.isManuale(kpi)) {
                 manuali.put(chiave, kpi);
             }
@@ -137,7 +137,7 @@ public class KpiManualiImpl implements KpiManualiService {
 
             KpiConfigDTO kpi = catalogo.get(v.getKey());
             if (kpi == null) {
-                throw new IllegalArgumentException("KPI manuale non presente in kpi_compliance: " + v.getKey());
+                throw new IllegalArgumentException("KPI manuale non presente nel piano qualita': " + v.getKey());
             }
 
             IsoCode iso = isoCodeRepo.findById(kpi.getIsoCode())

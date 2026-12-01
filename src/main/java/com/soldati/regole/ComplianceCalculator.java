@@ -43,7 +43,7 @@ public final class ComplianceCalculator {
         return righe.stream()
                 .filter(f -> Integer.valueOf(1).equals(f.getCalcCompliance()))
                 .filter(f -> { 
-                	KpiConfigDTO k = catalogo.get(f.getFkKpiCompliance());
+                	KpiConfigDTO k = catalogo.get(f.getFkKpi());
                     return k != null && isoCode.equals(k.getIsoCode());
                 })
                 .filter(f -> Integer.valueOf(esito.getIdSoglia()).equals(f.getFkSoglia()))
@@ -101,9 +101,5 @@ public final class ComplianceCalculator {
     // tipo di inserimento della riga 
     public static Inserimento tipoInserimento(KpiConfigDTO compliance) {
         return compliance != null ? Inserimento.MANUALE : Inserimento.AUTOMATICO;
-    }
- 
-    public static String codiceIso(KpiConfigDTO compliance, KpiConfigDTO others) {
-        return compliance != null ? compliance.getIsoCode() : others.getIsoCode();
     }
 }

@@ -58,11 +58,9 @@ public class SonarFact {
     @Column(name = "sonar_values", columnDefinition = "TEXT")
     private String sonarValues;
 
-    @Column(name = "fk_kpi_compliance")
-    private String fkKpiCompliance;
-
-    @Column(name = "fk_kpi_others")
-    private String fkKpiOthers;
+    // chiave del KPI nel catalogo
+    @Column(name = "fk_kpi")
+    private String fkKpi;
 
     @Column(name = "soglia_min", precision = 10, scale = 2)
     private BigDecimal sogliaMin;

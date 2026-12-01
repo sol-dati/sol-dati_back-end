@@ -26,9 +26,10 @@ public interface SonarFactRepo extends JpaRepository<SonarFact, Long> {
         List<SonarFact> findUltimaAnalisi(@Param("projectId") Long projectId);
 
     // righe collegate al catalogo kpi_compliance dell'ultima analisi di ogni tag (calcolo della compliance)
+    // righe dei KPI del piano qualità nell'ultima analisi di ogni tag (calcolo della compliance)
     @Query("""
             select f from SonarFact f
-            where f.fkKpiCompliance is not null
+            where f.fkKpi in (select k.keyKpi from Kpi k where k.pianoQualita = true)
               and f.sonarProcess.id = (select max(f2.sonarProcess.id) from SonarFact f2
                                        where f2.project.id = f.project.id)
             """)

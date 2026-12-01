@@ -137,9 +137,8 @@ public class SonarSaveImpl implements SonarSaveService {
 
         Map<String, IsoCode> isoLette = new HashMap<>();
 
-        // cataloghi KPI (tabelle kpi_compliance e kpi_others): categoria ISO, soglie, compliance
-        Map<String, KpiConfigDTO> kpiCompliance = kpiConfigService.leggiKpiCompliance();
-        Map<String, KpiConfigDTO> kpiOthers = kpiConfigService.leggiKpiOthers();
+        // catalogo kpi: categoria ISO, soglie, piano qualità, compliance
+        Map<String, KpiConfigDTO> catalogo = kpiConfigService.leggiCatalogo();
 
         List<SonarFact> facts = new ArrayList<>();
 
@@ -166,37 +165,32 @@ public class SonarSaveImpl implements SonarSaveService {
                 log.warn("Language non in language: {} (key={})", r.getLanguage(), r.getSonarKey());
             }
 
-            KpiConfigDTO compliance = kpiCompliance.get(r.getSonarKey());
-            KpiConfigDTO others = kpiOthers.get(r.getSonarKey());
+            KpiConfigDTO kpi = catalogo.get(r.getSonarKey());
 
-            // come la vecchia fact_kpi_25010: si salvano solo le chiavi presenti in kpi_compliance o kpi_others
-            if (compliance == null && others == null) {
+            //si salvano solo le chiavi presenti nel catalogo
+            if (kpi == null) {
                 scartate.add(r.getSonarKey());
                 continue;
             }
 
-            // severita': quella del piano qualita' (kpi_compliance.severity_c) se impostata, altrimenti quella di Sonar
-            String codiceSeverita = compliance != null && compliance.getSeverita() != null ? compliance.getSeverita() : r.getSeverity();
+            // per i kpi del piano qualità valgono le sue regole, per gli altri quelle di Sonar
+            KpiConfigDTO piano = kpi.isPianoQualita() ? kpi : null;
 
+            String codiceSeverita = piano != null && piano.getSeverita() != null ? piano.getSeverita() : r.getSeverity();
             SeveritySonar severity = codiceSeverita != null ? severities.get(codiceSeverita) : null;
-
             if (codiceSeverita != null && severity == null) {
                 log.warn("Severity non in severity: {} (key={})", codiceSeverita, r.getSonarKey());
             }
 
             SonarFact fact = SonarSaveMapper.createFact(r, processo, project, tipo, severity, language, type);
 
-            // codice ISO dal catalogo: kpi_compliance, altrimenti kpi_others
-            String codiceIso = ComplianceCalculator.codiceIso(compliance, others);
-
-            fact.setIso_code(isoLette.computeIfAbsent(codiceIso, c -> isoCodeRepo.findById(c)
+            fact.setIso_code(isoLette.computeIfAbsent(kpi.getIsoCode(), c -> isoCodeRepo.findById(c)
                     .orElseThrow(() -> new IllegalStateException("Codice ISO non presente in iso25010code: " + c))));
 
-            // id di soglie e tipo_inserimento dagli enum
-            Integer idSoglia = ComplianceCalculator.esitoSoglia(r.getSonarValues(), compliance).getIdSoglia();
-            String idTipoInserimento = ComplianceCalculator.tipoInserimento(compliance).getIdTipo();
+            Integer idSoglia = ComplianceCalculator.esitoSoglia(r.getSonarValues(), piano).getIdSoglia();
+            String idTipoInserimento = ComplianceCalculator.tipoInserimento(piano).getIdTipo();
 
-            SonarSaveMapper.completaFact(fact, compliance, others, idSoglia, idTipoInserimento);
+            SonarSaveMapper.completaFact(fact, kpi, idSoglia, idTipoInserimento);
 
             facts.add(fact);
         }

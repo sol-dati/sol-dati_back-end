@@ -185,7 +185,7 @@ public class SonarScanImpl implements SonarScanService {
 
         try {
             List<String> chiavi = SonarScanMapper.regoleSenzaViolazioni(
-                    kpiConfigService.leggiKpiCompliance().values(), violate, sonarApiService.getRegoleAttive(projectKey));
+                    kpiConfigService.leggiPianoQualita().values(), violate, sonarApiService.getRegoleAttive(projectKey));
 
             for (String chiave : chiavi) {
                 regole.add(SonarScanMapper.buildRule(chiave, sonarApiService.getRuleDetails(chiave), 0));

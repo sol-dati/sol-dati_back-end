@@ -39,7 +39,7 @@ public class ComplianceImpl implements ComplianceService {
     @Transactional(readOnly = true)
     public Map<Long, BigDecimal> compliancePerTag() {
 
-        Map<String, KpiConfigDTO> catalogo = kpiConfigService.leggiKpiCompliance();
+        Map<String, KpiConfigDTO> catalogo = kpiConfigService.leggiPianoQualita();
         List<String> categorie = categorieIso(catalogo).stream().map(IsoCode::getIso_code).toList();
 
         Map<Long, List<SonarFact>> righePerTag = sonarFactRepo.findUltimeAnalisiCompliance().stream()
@@ -55,7 +55,7 @@ public class ComplianceImpl implements ComplianceService {
     @Transactional(readOnly = true)
     public List<IsoSintesiDTO> sintesi(Long projectId) {
 
-        Map<String, KpiConfigDTO> catalogo = kpiConfigService.leggiKpiCompliance();
+        Map<String, KpiConfigDTO> catalogo = kpiConfigService.leggiPianoQualita();
         List<SonarFact> righe = sonarFactRepo.findUltimaAnalisi(projectId);
 
         List<IsoSintesiDTO> sintesi = new ArrayList<>();

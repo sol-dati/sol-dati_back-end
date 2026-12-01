@@ -111,19 +111,18 @@ public final class SonarSaveMapper {
         return fact;
     }
 
-    // collegamenti al catalogo KPI (kpi_compliance o kpi_others), soglie e tipo di inserimento
-    public static void completaFact(SonarFact fact, KpiConfigDTO compliance, KpiConfigDTO others, Integer idSoglia, String idTipoInserimento) {
+ // collegamento al catalogo KPI; soglie e compliance solo per i KPI del piano qualità
+    public static void completaFact(SonarFact fact, KpiConfigDTO kpi, Integer idSoglia, String idTipoInserimento) {
 
+        fact.setFkKpi(kpi.getChiave());
         fact.setFkSoglia(idSoglia);
         fact.setFkTipoInserimento(idTipoInserimento);
 
-        if (compliance != null) {
-            fact.setFkKpiCompliance(compliance.getChiave());
-            fact.setSogliaMin(compliance.getSogliaMin());
-            fact.setSogliaMax(compliance.getSogliaMax());
-            fact.setCalcCompliance(compliance.isCalcCompliance() ? 1 : 0);
+        if (kpi.isPianoQualita()) {
+            fact.setSogliaMin(kpi.getSogliaMin());
+            fact.setSogliaMax(kpi.getSogliaMax());
+            fact.setCalcCompliance(kpi.isCalcCompliance() ? 1 : 0);
         } else {
-            fact.setFkKpiOthers(others != null ? others.getChiave() : null);
             fact.setCalcCompliance(0);
         }
     }

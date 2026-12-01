@@ -20,4 +20,5 @@ public class KpiConfigDTO {
     private String tipoKpi;
     private String severita;
     private String descrizione;
+    private boolean pianoQualita;
 }

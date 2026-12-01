@@ -50,14 +50,15 @@ public class DashboardImpl implements DashboardService {
         // righe dell'ultima analisi collegate al catalogo, per chiave
         Map<String, SonarFact> righe = new HashMap<>();
         for (SonarFact f : sonarFactRepo.findUltimaAnalisi(projectId)) {
-            if (f.getFkKpiCompliance() != null) {
-                righe.putIfAbsent(f.getFkKpiCompliance(), f);
+            if (f.getFkKpi() != null) {
+                righe.putIfAbsent(f.getFkKpi(), f);
             }
         }
 
-        // tutti i KPI della categoria; quelli non misurati arrivano con valore ed esito vuoti
-        return kpiConfigService.leggiKpiCompliance().values().stream()
+        // KPI del piano qualità: tutti, anche se non misurati; gli altri solo se misurati
+        return kpiConfigService.leggiCatalogo().values().stream()
                 .filter(k -> isoCode.equals(k.getIsoCode()))
+                .filter(k -> k.isPianoQualita() || righe.containsKey(k.getChiave()))
                 .sorted(Comparator.comparing(KpiConfigDTO::getChiave))
                 .map(k -> DashboardMapper.buildKpiIso(k, righe.get(k.getChiave())))
                 .toList();
@@ -67,20 +68,20 @@ public class DashboardImpl implements DashboardService {
     @Transactional(readOnly = true)
     public List<IssueSezioneDTO> issue(Long projectId) {
 
-        Map<String, KpiConfigDTO> catalogo = kpiConfigService.leggiKpiCompliance();
+        Map<String, KpiConfigDTO> catalogo = kpiConfigService.leggiPianoQualita();
         Map<String, String> categorie = isoCodeRepo.findAll().stream()
                 .collect(Collectors.toMap(IsoCode::getIso_code, IsoCode::getDescription));
 
         // righe dell'ultima analisi collegate al catalogo e con una severità
         List<SonarFact> righe = sonarFactRepo.findUltimaAnalisi(projectId).stream()
-                .filter(f -> f.getSeverity() != null && catalogo.containsKey(f.getFkKpiCompliance()))
+                .filter(f -> f.getSeverity() != null && catalogo.containsKey(f.getFkKpi()))
                 .toList();
 
         List<IssueSezioneDTO> sezioni = new ArrayList<>();
         for (SeverityIssue severita : SeverityIssue.values()) {
             List<IssueKpiDTO> kpi = righe.stream()
                     .filter(f -> severita.name().equals(f.getSeverity().getSeverity()))
-                    .map(f -> DashboardMapper.buildIssueKpi(catalogo.get(f.getFkKpiCompliance()), f, categorie))
+                    .map(f -> DashboardMapper.buildIssueKpi(catalogo.get(f.getFkKpi()), f, categorie))
                     .sorted(Comparator.comparing(IssueKpiDTO::getIsoDescrizione).thenComparing(IssueKpiDTO::getNome))
                     .toList();
             sezioni.add(DashboardMapper.buildIssueSezione(severita.name(), kpi));

@@ -77,7 +77,7 @@ public final class KpiManualiMapper {
         fact.setSonarKey(kpi.getChiave());
         fact.setSonarValues(valore);
 
-        SonarSaveMapper.completaFact(fact, kpi, null, idSoglia, idTipoInserimento);
+        SonarSaveMapper.completaFact(fact, kpi, idSoglia, idTipoInserimento);
         return fact;
     }
 }
