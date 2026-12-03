@@ -44,4 +44,6 @@ public interface ProjectRepo extends JpaRepository<Project, Long> {
               and (p.stato is null or p.stato <> :inCorso)
             """)
     int segnaInCorso(@Param("projectName") String projectName, @Param("tag") String tag, @Param("inCorso") Stato inCorso);
+    
+    long countByStato_Id(Long statoId);
 }
