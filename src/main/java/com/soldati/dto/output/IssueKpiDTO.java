@@ -23,4 +23,5 @@ public class IssueKpiDTO {
     private BigDecimal sogliaMax;
     private boolean calcCompliance;
     private EsitoSoglia esito;
+    private String severita;
 }

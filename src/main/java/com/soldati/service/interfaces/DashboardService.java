@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.soldati.dto.output.DimensioneCodiceDTO;
 import com.soldati.dto.output.IsoSintesiDTO;
+import com.soldati.dto.output.IssueKpiDTO;
 import com.soldati.dto.output.IssueSezioneDTO;
 import com.soldati.dto.output.KpiIsoDTO;
 
@@ -20,4 +21,7 @@ public interface DashboardService {
     
     // numero di file e righe di codice (anche per linguaggio) dell'ultima analisi del tag
     DimensioneCodiceDTO dimensioneCodice(Long projectId);
+    
+    //kpi del piano fuori soglia nell'ultima analisi del tag, dal più grave
+    List<IssueKpiDTO> kpiFuoriSoglia(Long projectId);
 }

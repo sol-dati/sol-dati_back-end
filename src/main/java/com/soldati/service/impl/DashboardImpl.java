@@ -16,10 +16,12 @@ import com.soldati.dto.output.IssueKpiDTO;
 import com.soldati.dto.output.IssueSezioneDTO;
 import com.soldati.dto.output.KpiConfigDTO;
 import com.soldati.dto.output.KpiIsoDTO;
+import com.soldati.enums.EsitoSoglia;
 import com.soldati.enums.SeverityIssue;
 import com.soldati.mapper.DashboardMapper;
 import com.soldati.models.IsoCode;
 import com.soldati.models.SonarFact;
+import com.soldati.regole.ComplianceCalculator;
 import com.soldati.repository.IsoCodeRepo;
 import com.soldati.repository.SonarFactRepo;
 import com.soldati.service.interfaces.ComplianceService;
@@ -69,8 +71,7 @@ public class DashboardImpl implements DashboardService {
     public List<IssueSezioneDTO> issue(Long projectId) {
 
         Map<String, KpiConfigDTO> catalogo = kpiConfigService.leggiPianoQualita();
-        Map<String, String> categorie = isoCodeRepo.findAll().stream()
-                .collect(Collectors.toMap(IsoCode::getIso_code, IsoCode::getDescription));
+        Map<String, String> categorie = categorie();
 
         // righe dell'ultima analisi collegate al catalogo e con una severità
         List<SonarFact> righe = sonarFactRepo.findUltimaAnalisi(projectId).stream()
@@ -93,5 +94,39 @@ public class DashboardImpl implements DashboardService {
     @Transactional(readOnly = true)
     public DimensioneCodiceDTO dimensioneCodice(Long projectId) {
         return DashboardMapper.buildDimensioneCodice(sonarFactRepo.findUltimaAnalisi(projectId));
+    }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public List<IssueKpiDTO> kpiFuoriSoglia(Long projectId) {
+
+        Map<String, KpiConfigDTO> catalogo = kpiConfigService.leggiPianoQualita();
+        Map<String, String> categorie = categorie();
+
+        return sonarFactRepo.findUltimaAnalisi(projectId).stream()
+                .filter(f -> catalogo.containsKey(f.getFkKpi()))
+                .map(f -> DashboardMapper.buildIssueKpi(catalogo.get(f.getFkKpi()), f, categorie))
+                .filter(k -> k.getEsito() == EsitoSoglia.FUORI)
+                .sorted(Comparator.comparingInt((IssueKpiDTO k) -> ordineSeverita(k.getSeverita()))
+                        .thenComparing(k -> !k.isCalcCompliance())
+                        .thenComparing(IssueKpiDTO::getIsoDescrizione)
+                        .thenComparing(IssueKpiDTO::getNome))
+                .toList();
+    }
+
+    //nome della categoria
+    private Map<String, String> categorie() {
+        return isoCodeRepo.findAll().stream()
+                .collect(Collectors.toMap(IsoCode::getIso_code, IsoCode::getDescription));
+    }
+
+    // BLOCKER prima di CRITICAL
+    private int ordineSeverita(String severita) {
+        for (SeverityIssue s : SeverityIssue.values()) {
+            if (s.name().equals(severita)) {
+                return s.ordinal();
+            }
+        }
+        return SeverityIssue.values().length;
     }
 }

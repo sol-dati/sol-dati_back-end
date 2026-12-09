@@ -38,24 +38,32 @@ public final class ComplianceCalculator {
                 .count();
     }
 
-    // righe della categoria ISO che concorrono alla compliance con l'esito indicato
+    // la riga concorre alla compliance e ha l'esito indicato (salvato con l'analisi)
+    public static boolean concorreConEsito(SonarFact f, EsitoSoglia esito) {
+        return Integer.valueOf(1).equals(f.getCalcCompliance())
+                && Integer.valueOf(esito.getIdSoglia()).equals(f.getFkSoglia());
+    }
+
     public static long contaEsito(List<SonarFact> righe, Map<String, KpiConfigDTO> catalogo, String isoCode, EsitoSoglia esito) {
         return righe.stream()
-                .filter(f -> Integer.valueOf(1).equals(f.getCalcCompliance()))
-                .filter(f -> { 
-                	KpiConfigDTO k = catalogo.get(f.getFkKpi());
+                .filter(f -> concorreConEsito(f, esito))
+                .filter(f -> {
+                    KpiConfigDTO k = catalogo.get(f.getFkKpi());
                     return k != null && isoCode.equals(k.getIsoCode());
                 })
-                .filter(f -> Integer.valueOf(esito.getIdSoglia()).equals(f.getFkSoglia()))
-                .count(); 
+                .count();
     } 
 
-    // compliance del piano qualità: somma di KPI entro soglia / KPI che concorrono diviso le 8 categorie ISO 25010
+    // % di kpi entro soglia di una categoria iso, cella della griglia
+    public static BigDecimal quotaIso(List<SonarFact> righe, Map<String, KpiConfigDTO> catalogo, String isoCode) {
+        return quota(contaEsito(righe, catalogo, isoCode, EsitoSoglia.ENTRO), kpiCompliance(catalogo, isoCode));
+    }
+
+    // compliance media delle delle categorie
     public static BigDecimal compliance(List<SonarFact> righe, Map<String, KpiConfigDTO> catalogo, List<String> categorie) {
         BigDecimal somma = BigDecimal.ZERO;
         for (String isoCode : categorie) {
-            somma = somma.add(quota(contaEsito(righe, catalogo, isoCode, EsitoSoglia.ENTRO),
-                    kpiCompliance(catalogo, isoCode)));
+            somma = somma.add(quotaIso(righe, catalogo, isoCode)); 
         }
         return somma.divide(BigDecimal.valueOf(CARATTERISTICHE_ISO_25010), 4, RoundingMode.HALF_UP);
     }

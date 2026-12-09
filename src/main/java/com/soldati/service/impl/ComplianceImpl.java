@@ -4,7 +4,9 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -42,13 +44,15 @@ public class ComplianceImpl implements ComplianceService {
         Map<String, KpiConfigDTO> catalogo = kpiConfigService.leggiPianoQualita();
         List<String> categorie = categorieIso(catalogo).stream().map(IsoCode::getIso_code).toList();
 
-        Map<Long, List<SonarFact>> righePerTag = sonarFactRepo.findUltimeAnalisiCompliance().stream()
-                .collect(Collectors.groupingBy(f -> f.getProject().getId()));
-
         Map<Long, BigDecimal> compliance = new HashMap<>();
-        righePerTag.forEach((projectId, righe) ->
-                compliance.put(projectId, ComplianceCalculator.compliance(righe, catalogo, categorie)));
+        righePerTag(sonarFactRepo.findUltimeAnalisiCompliance()).forEach((tagId, righe) ->
+                compliance.put(tagId, ComplianceCalculator.compliance(righe, catalogo, categorie)));
         return compliance;
+    }
+
+    // righe dell'ultima analisi raggruppate per tag (project.id è il tag)
+    private Map<Long, List<SonarFact>> righePerTag(List<SonarFact> righe) {
+        return righe.stream().collect(Collectors.groupingBy(f -> f.getProject().getId()));
     }
 
     @Override
@@ -67,6 +71,29 @@ public class ComplianceImpl implements ComplianceService {
                     ComplianceCalculator.contaEsito(righe, catalogo, codice, EsitoSoglia.FUORI)));
         }
         return sintesi;
+    }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public Map<Long, Map<String, BigDecimal>> quoteIsoPerTag(String projectName) {
+
+        String nome = projectName.trim().toLowerCase(Locale.ROOT);
+        Map<String, KpiConfigDTO> catalogo = kpiConfigService.leggiPianoQualita();
+        List<IsoCode> categorie = categorieIso(catalogo);
+
+        List<SonarFact> righeProgetto = sonarFactRepo.findUltimeAnalisiCompliance().stream()
+                .filter(f -> nome.equals(f.getProject().getProjectName()))
+                .toList();
+
+        Map<Long, Map<String, BigDecimal>> quote = new HashMap<>();
+        righePerTag(righeProgetto).forEach((tagId, righe) -> {
+            Map<String, BigDecimal> perIso = new LinkedHashMap<>();
+            for (IsoCode iso : categorie) {
+                perIso.put(iso.getDescription(), ComplianceCalculator.quotaIso(righe, catalogo, iso.getIso_code()));
+            }
+            quote.put(tagId, perIso);
+        });
+        return quote;
     }
 
     // categorie iso presenti nel catalogo, senza Extra iso, in ordine di descrizione

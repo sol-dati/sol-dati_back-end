@@ -1,5 +1,7 @@
 package com.soldati.controller;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -7,6 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.soldati.dto.output.IssueKpiDTO;
 import com.soldati.service.interfaces.DashboardService;
 
 import lombok.RequiredArgsConstructor;
@@ -78,5 +81,15 @@ public class DashboardController {
             status = HttpStatus.BAD_REQUEST;
         }
         return ResponseEntity.status(status).body(r);
+    }
+    
+    @GetMapping("/{projectId}/fuori-soglia")
+    public ResponseEntity<List<IssueKpiDTO>> kpiFuoriSoglia(@PathVariable Long projectId) {
+        try {
+            return ResponseEntity.status(HttpStatus.OK).body(dashboardService.kpiFuoriSoglia(projectId));
+        } catch (Exception e) {
+            log.error("Errore KPI fuori soglia per il tag {}", projectId, e);
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        }
     }
 }

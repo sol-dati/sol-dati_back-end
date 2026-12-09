@@ -13,4 +13,7 @@ public interface ComplianceService {
 
     // quote entro soglia / fuori soglia / NP per categoria ISO dell'ultima analisi del tag
     List<IsoSintesiDTO> sintesi(Long projectId);
+    
+    // per ogni tag del progetto, nome categoria ISO -> % kpi entro soglia
+    Map<Long, Map<String, BigDecimal>> quoteIsoPerTag(String projectName);
 }

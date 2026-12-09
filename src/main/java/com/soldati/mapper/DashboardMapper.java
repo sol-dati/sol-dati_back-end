@@ -89,6 +89,7 @@ public final class DashboardMapper {
                 .sogliaMax(max)
                 .calcCompliance(kpi.isCalcCompliance())
                 .esito(ComplianceCalculator.confrontoSoglie(fact.getSonarValues(), min, max))
+                .severita(kpi.getSeverita())
                 .build();
     }
 
